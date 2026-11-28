@@ -1,0 +1,806 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ============================================================================
+% PAQUETES Y CONFIGURACIÓN GENERAL
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{appendix}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{subcaption}
+\usepackage[section]{placeins}
+
+% Configuración de márgenes compacta (cuerpo <= 10 páginas)
+\geometry{top=2.0cm, bottom=2.0cm, left=2.2cm, right=2.2cm}
+\setstretch{1.12}
+
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{3pt}{1pt}
+\setlength{\parskip}{0.3\baselineskip}
+\setlist{nosep, leftmargin=1.5em}
+\captionsetup{font=small, labelfont=bf, skip=3pt}
+\captionsetup[subfigure]{font=footnotesize, labelfont=normalfont, skip=1pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize \textbf{Validación de los Paradigmas PC y RA en el Planeamiento de Sistemas de Potencia}}
+\fancyhead[R]{\scriptsize \textbf{Página \thepage}}
+\fancyfoot[C]{\scriptsize \textit{Proyecto 5 -- ILE4100: Planeamiento de Sistemas de Potencia}}
+\fancyfoot[R]{\scriptsize \textit{Uniandes}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!80!black,
+    citecolor=blue!80!black,
+    urlcolor=blue!80!black,
+    pdftitle={Validación de los Paradigmas de Elección Probabilística y Análisis de Riesgo en el Planeamiento de Sistemas de Potencia},
+    pdfauthor={Departamento de Ingeniería Eléctrica y Electrónica - Universidad de los Andes}
+}
+
+\graphicspath{{figuras/}}
+
+% Comandos personalizados
+\newcommand{\pc}{\textit{Probabilistic Choice} (PC)}
+\newcommand{\ra}{\textit{Risk Analysis} (RA)}
+\newcommand{\pte}{PTE$\times10^{6}$}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+
+    {\Large \textbf{UNIVERSIDAD DE LOS ANDES}} \\
+    \vspace{0.2cm}
+    {\large Facultad de Ingeniería -- Departamento de Ingeniería Eléctrica y Electrónica} \\
+    \vspace{1cm}
+
+    {\LARGE \textbf{VALIDACIÓN DE LOS PARADIGMAS DE ELECCIÓN PROBABILÍSTICA Y ANÁLISIS DE RIESGO EN EL PLANEAMIENTO DE SISTEMAS DE POTENCIA}} \\
+
+    \vspace{0.5cm}
+    {\large Reproducción y auditoría del caso de estudio de Miranda y Proença (1998)} \\
+
+    \vspace{1cm}
+    {\large \textbf{Proyecto 5 -- ILE4100: Planeamiento de Sistemas de Potencia}} \\
+
+    \vspace{0.8cm}
+
+    \textbf{Grupo de Trabajo:} \\
+    \vspace{0.3cm}
+
+    \begin{table}[H]
+    \centering
+    \footnotesize
+    \begin{tabularx}{\textwidth}{YYY}
+        \textbf{Jonathan David González C.} & \textbf{Juan David Roa B.} & \textbf{Jacobo David Cerón M.} \\
+        Cód: 202210906 & Cód: 202212846 & Cód: 202213632 \\
+        \href{mailto:jd.gonzalezc1@uniandes.edu.co}{jd.gonzalezc1@uniandes.edu.co} & \href{mailto:jd.roab1@uniandes.edu.co}{jd.roab1@uniandes.edu.co} & \href{mailto:j.ceronm@uniandes.edu.co}{j.ceronm@uniandes.edu.co} \\
+    \end{tabularx}
+    \end{table}
+
+    \vspace{0.4cm}
+
+    \textbf{Instructor:} \\
+    {\textbf{Prof. Paulo Manuel De Oliveira-De Jesus, Ph.D.}} \\
+
+    \vfill
+
+    {\normalsize \today} \quad | \quad {\footnotesize Bogotá D.C., Colombia}
+
+\end{titlepage}
+
+% ============================================================================
+% RESUMEN Y ABSTRACT
+% ============================================================================
+\newpage
+
+\begin{center}
+    {\large \textbf{Resumen}}
+\end{center}
+\footnotesize
+Este trabajo valida los resultados de \citet{miranda1998}, quienes sostienen que el paradigma de Análisis de Riesgo (RA), basado en la minimización del máximo arrepentimiento, supera a la Elección Probabilística (PC), basada en el costo esperado, como herramienta de decisión en el planeamiento de sistemas de potencia. A partir de los costos defuzzificados que el artículo publica para 15 de los 49 planes de expansión de una red de distribución de 54 nodos con tres escenarios de carga, se recalculan los ideales y arrepentimientos por escenario, se identifican mediante programación lineal las soluciones soportadas por suma ponderada y se barre todo el simplex de pesos (125.751 puntos de malla y 1,44 millones de centroides de igual área) para cuatro reglas de decisión: PC lineal, distancia euclidiana, RA y PC con arrepentimiento no lineal. Las fronteras calculadas se superponen sobre las figuras escaneadas del artículo. Las Figuras 4, 5 y 7 se reproducen geométricamente y las áreas de estabilidad de la Figura 8 de forma aproximada (50,9\,\% del simplex). Se confirma que PC solo puede recomendar los planes 28, 30, 31 y 32, mientras que 29, 33 y 42 son eficientes pero no soportados; la exclusión de 33, sin embargo, depende de diferencias de 0,2~\pte. La Figura 6 no es reproducible: con la ecuación (3) literal el plan 42 no puede ser elegido para ningún peso, y ninguna función de arrepentimiento creciente y convexa reproduce sus regiones (ajuste máximo del 87\,\%). Finalmente, la tesis de que PC es más riesgosa se valida solo parcialmente: el plan de PC tiene mayor arrepentimiento máximo en el 92\,\% de la zona de desacuerdo, pero la ponderación por probabilidad dentro del máximo lleva a RA a elegir el plan 42, con un arrepentimiento de 96,3~\pte{} en el escenario menos probable.
+
+\vspace{0.1cm}
+\textbf{Palabras clave:} Análisis de Riesgo, Elección Probabilística, Arrepentimiento Minimax, Soluciones No Soportadas, Conjunto de Compromiso, Planeamiento de Sistemas de Potencia, Reproducibilidad.
+
+\vspace{0.3cm}
+\begin{center}
+    {\large \textbf{Abstract}}
+\end{center}
+This work validates the results of \citet{miranda1998}, who argue that the Risk Analysis (RA) paradigm, based on minimizing the maximum regret, outperforms Probabilistic Choice (PC), based on expected cost, as a decision support tool for power system planning. Using the defuzzified costs that the paper publishes for 15 of the 49 expansion plans of a 54-node distribution network under three load scenarios, scenario ideals and regrets are recomputed, the plans supported by a weighted sum are identified through linear programming, and the whole weight simplex is swept (125,751 grid points and 1.44 million equal-area centroids) for four decision rules: linear PC, Euclidean distance, RA and PC with non-linear regret. The computed boundaries are overlaid on the scanned figures of the paper. Figures 4, 5 and 7 are reproduced geometrically, and the stability areas of Figure 8 approximately (50.9\,\% of the simplex). PC can only recommend plans 28, 30, 31 and 32, while 29, 33 and 42 are efficient but unsupported; the exclusion of 33, however, hinges on cost differences of 0.2~PTE$\times10^6$. Figure 6 is not reproducible: with the literal equation (3), plan 42 cannot be chosen for any weight, and no increasing convex regret function reproduces its regions (best fit 87\,\%). Finally, the claim that PC is riskier is only partially validated: the PC plan has the larger maximum regret in 92\,\% of the disagreement zone, but weighting regrets by probability inside the maximum leads RA to select plan 42, whose regret in the least probable scenario is 96.3~PTE$\times10^6$.
+
+\vspace{0.1cm}
+\textbf{Keywords:} Risk Analysis, Probabilistic Choice, Minimax Regret, Unsupported Solutions, Compromise Set, Power System Planning, Reproducibility.
+\normalsize
+
+% ============================================================================
+% 1. INTRODUCCIÓN
+% ============================================================================
+\section{Introducción y Justificación}
+
+El planeamiento de la expansión de sistemas de potencia es un problema de decisión bajo incertidumbre: la demanda, los precios y la disponibilidad de recursos se describen mediante un conjunto de futuros o escenarios, y el planificador debe escoger hoy un plan cuyo desempeño solo se conocerá cuando uno de esos futuros ocurra. La práctica clásica adopta el paradigma de \pc{}, que recomienda el plan de mínimo costo esperado. Como alternativa, \citet{merrill1990} propusieron el paradigma de \ra{}, que mide el \textit{arrepentimiento} del decisor frente al plan que habría escogido de conocer el futuro y busca decisiones robustas ante todos los escenarios.
+
+\citet{miranda1998} formalizan la comparación entre ambos paradigmas y sostienen tres tesis: (i) los supuestos de PC (compensación de resultados malos con buenos por repetición) no se cumplen en muchos problemas de planeamiento; (ii) PC es \textit{medio ciego} (\textit{half blind}), porque su naturaleza lineal le impide descubrir soluciones de compromiso en zonas no convexas de la frontera eficiente; y (iii) PC tiende a recomendar decisiones más riesgosas. Afirman además que un PC con arrepentimiento no lineal no equivale a RA y que existen \textit{áreas de estabilidad} donde ambos paradigmas recomiendan lo mismo. Estas conclusiones se apoyan en un único ejemplo, calculado con un algoritmo genético y modelos difusos, del que solo se publican los costos de 15 de 49 planes y cuyos resultados se muestran en figuras dibujadas de forma aproximada. Validar qué parte de esas conclusiones se sigue de los datos publicados es, por tanto, el propósito de este proyecto.
+
+\subsection{Objetivos}
+
+\textbf{Objetivo general:} Validar cuantitativamente los resultados y conclusiones de \citet{miranda1998} a partir de los datos publicados, distinguiendo lo reproducible, lo validado parcialmente y lo no reproducible.
+
+\textbf{Objetivos específicos:}
+\begin{enumerate}
+    \item Reconstruir los costos, ideales y arrepentimientos de los 15 planes publicados y verificar su dominancia y soporte convexo.
+    \item Reproducir los mapas de decisión de las Figuras 4 a 8 del artículo sobre todo el simplex de pesos y contrastarlos geométricamente con las figuras originales.
+    \item Evaluar la formulación de arrepentimiento no lineal (Figura 6) y la tesis de ``ceguera parcial'' de PC, incluida su robustez frente a pequeñas variaciones de costos.
+    \item Contrastar la tesis de que PC es más riesgosa con métricas de riesgo independientes de las funciones objetivo de ambos paradigmas.
+\end{enumerate}
+
+% ============================================================================
+% 2. MARCO TEÓRICO
+% ============================================================================
+\section{Marco Teórico: Paradigmas de Decisión bajo Incertidumbre}
+
+Sea $i \in \{1,\dots,m\}$ un plan de expansión, $k \in \{1,\dots,n\}$ un escenario con peso subjetivo $w_k \ge 0$, $\sum_k w_k = 1$, y $f_{ik}$ el costo del plan $i$ en el escenario $k$. Las ecuaciones del artículo se citan como (A1)--(A8), conservando su numeración original.
+
+\subsection{Elección Probabilística y arrepentimiento lineal}
+El paradigma PC selecciona el plan de mínimo costo esperado:
+\begin{equation}
+    i_{PC}(w) = \argmin_i \sum_{k} w_k f_{ik}. \tag{A1}
+\end{equation}
+Si $f_k^{opt} = \min_j f_{jk}$ es el óptimo condicional del escenario $k$, el arrepentimiento lineal es $r_{ik} = f_{ik} - f_k^{opt} \ge 0$. Como $\sum_k w_k f_k^{opt}$ no depende de $i$, minimizar el arrepentimiento esperado equivale a minimizar el costo esperado:
+\begin{equation}
+    \argmin_i \sum_k w_k r_{ik} = \argmin_i \Big( \sum_k w_k f_{ik} - \sum_k w_k f^{opt}_k \Big) = \argmin_i \sum_k w_k f_{ik}. \tag{A2}
+\end{equation}
+
+\subsection{Análisis de Riesgo y arrepentimiento no lineal}
+Para representar aversión a los escenarios extremos, el artículo propone la función de arrepentimiento por tramos
+\begin{equation}
+    g(r) = \begin{cases} r, & r < 1 \\ r^{2}, & r \ge 1 \end{cases} \tag{A3}
+\end{equation}
+y define el paradigma RA como la minimización del máximo arrepentimiento ponderado, frente a la versión PC que pondera arrepentimientos:
+\begin{equation}
+    i_{RA}(w) = \argmin_i \max_k \big( w_k\, r_{ik} \big), \tag{A4}
+\end{equation}
+\begin{equation}
+    i_{PC\text{-}NL}(w) = \argmin_i \sum_k w_k\, g(r_{ik}). \tag{A5}
+\end{equation}
+Nótese que (A4) multiplica el arrepentimiento por el peso \emph{dentro} del máximo; por ello no coincide con el criterio minimax clásico de \citet{savage1951}, $\min_i \max_k r_{ik}$, que ignora las probabilidades.
+
+\subsection{Métricas \texorpdfstring{$L_p$}{Lp} y conjunto de compromiso}
+Representando cada plan por el vector $x_i = (w_1 r_{i1}, \dots, w_n r_{in})$, el ideal (arrepentimiento nulo en todos los escenarios) es el origen, y la distancia $L_p$ al ideal es
+\begin{equation}
+    d_p(x_i) = \Big( \sum_{k} x_{ik}^{\,p} \Big)^{1/p}, \qquad d_\infty(x_i) = \max_k x_{ik}. \tag{A7--A8}
+\end{equation}
+PC corresponde a $p=1$ y RA a $p=\infty$; la distancia euclidiana ($p=2$) es intermedia. \citet{zeleny1982} define el \textit{conjunto de compromiso} como el conjunto de soluciones que minimizan $d_p$ al variar $p$ entre 1 e $\infty$.
+
+\subsection{Soluciones soportadas y ``ceguera'' de la suma ponderada}
+Un plan es eficiente (Pareto) si ningún otro lo mejora en todos los escenarios sin empeorar en alguno. Un plan eficiente es \textit{soportado} si minimiza $w^\top f_i$ para algún $w \ge 0$; geométricamente, si pertenece a la parte inferior de la envolvente convexa del conjunto de planes. Los planes eficientes no soportados, ubicados en ``concavidades'' de la frontera, nunca minimizan una suma ponderada \citep{das1997, ehrgott2005}. Esta propiedad es el fundamento formal de la tesis de ceguera parcial de PC.
+
+% ============================================================================
+% 3. METODOLOGÍA
+% ============================================================================
+\section{Metodología Propuesta}
+
+La validación se estructura en cinco etapas (Figura \ref{fig:flujo}). Todos los cálculos se implementaron en Python (NumPy, SciPy/HiGHS y Matplotlib) y se verificaron con dos implementaciones independientes (Anexo \ref{anx:codigo}).
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox{0.92\textwidth}{
+    \centering
+    \footnotesize
+    \textbf{[Etapa 1: Datos publicados]}\\[2pt]
+    Transcripción de la tabla de la p.~646 (15 planes $\times$ 3 escenarios) $\cdot$ Ideales $f_k^{opt}$ $\cdot$ Arrepentimientos $r_{ik}$\\[3pt]
+    $\Downarrow$\\[3pt]
+    \textbf{[Etapa 2: Barrido del simplex de pesos]}\\[2pt]
+    Malla de 125.751 puntos y 1,44 millones de centroides $\cdot$ Reglas PC, $L_2$, RA y PC no lineal\\[3pt]
+    $\Downarrow$\\[3pt]
+    \textbf{[Etapa 3: Dominancia y soporte convexo]}\\[2pt]
+    Programación lineal de soporte $\cdot$ Polígonos exactos de PC $\cdot$ Prueba de ``ceguera parcial''\\[3pt]
+    $\Downarrow$\\[3pt]
+    \textbf{[Etapa 4: Validación geométrica contra las figuras]}\\[2pt]
+    Calibración de ejes de las Figuras 4--8 escaneadas $\cdot$ Superposición de fronteras $\cdot$ LP sobre funciones $g$ convexas\\[3pt]
+    $\Downarrow$\\[3pt]
+    \textbf{[Etapa 5: Riesgo y robustez]}\\[2pt]
+    Métricas de riesgo no tautológicas $\cdot$ Progresión $L_1 \rightarrow L_\infty$ $\cdot$ Monte Carlo sobre los costos
+}}
+\caption{Diagrama de flujo metodológico de la validación.}
+\label{fig:flujo}
+\end{figure}
+
+\subsection{Etapa 1: Datos publicados, ideales y arrepentimientos}
+El artículo reporta los costos ponderados y defuzzificados (inversión más pérdidas, energía no suministrada e inadecuación) de los planes 28 a 42 en los escenarios SC1, SC2 y SC3. La tabla se transcribió desde el escaneo ampliado y se verificó valor por valor (45 de 45). La Tabla \ref{tab:datos} resume costos y arrepentimientos; los ideales coinciden con los sombreados en el artículo: plan 32 en SC1, 28 en SC2 y 30 en SC3.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Costos defuzzificados (\pte) y arrepentimientos recalculados de los 15 planes publicados.}
+\label{tab:datos}
+\begin{tabularx}{\textwidth}{cYYYYYYl}
+\toprule
+\textbf{Plan} & \textbf{$f_{i1}$ (SC1)} & \textbf{$f_{i2}$ (SC2)} & \textbf{$f_{i3}$ (SC3)} & \textbf{$r_{i1}$} & \textbf{$r_{i2}$} & \textbf{$r_{i3}$} & \textbf{Estado} \\
+\midrule
+28 & 1003,3 & \textbf{1059,2} & 1270,3 & 34,5 & 0,0 & 24,2 & Eficiente, soportado \\
+29 & 1003,7 & 1066,4 & 1267,2 & 34,9 & 7,2 & 21,1 & Eficiente, no soportado \\
+30 & 1010,5 & 1072,7 & \textbf{1246,1} & 41,7 & 13,5 & 0,0 & Eficiente, soportado \\
+31 & 1007,9 & 1063,3 & 1246,5 & 39,1 & 4,1 & 0,4 & Eficiente, soportado \\
+32 & \textbf{968,8} & 1088,3 & 1342,7 & 0,0 & 29,1 & 96,6 & Eficiente, soportado \\
+33 & 1010,3 & 1072,8 & 1246,3 & 41,5 & 13,6 & 0,2 & Eficiente, no soportado \\
+34 & 1008,7 & 1064,4 & 1248,5 & 39,9 & 5,2 & 2,4 & Dominado por 31 \\
+35--41 & \multicolumn{3}{c}{(ver Anexo \ref{anx:soporte})} & \multicolumn{3}{c}{$r_{i3} \ge 97{,}8$} & Dominados por 32 \\
+42 & 980,1 & 1087,5 & 1342,4 & 11,3 & 28,3 & 96,3 & Eficiente, no soportado \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize Fuente: \citet[p.~646]{miranda1998}; en negrita, los ideales por escenario $f^{opt} = (968{,}8;\ 1059{,}2;\ 1246{,}1)$.}
+\end{table}
+
+\subsection{Etapa 2: Barrido del simplex de pesos}
+Como $w_{SC1} + w_{SC2} + w_{SC3} = 1$, cada combinación de pesos es un punto del triángulo proyectado en el plano $(w_{SC2}, w_{SC1})$, con el origen en $w_{SC3}=1$, igual que en el artículo. Se usaron dos discretizaciones: una malla racional $w = (a, b, 500-a-b)/500$ con 125.751 puntos, evaluada con aritmética entera exacta y desempate por menor identificador, y 1,44 millones de centroides de subtriángulos de igual área, que estiman fracciones de \emph{área} y no de puntos. Ambas coinciden con diferencias de, como máximo, 0,13 puntos porcentuales. Para cada punto se evaluaron PC (A1), la distancia euclidiana $\lVert w \odot r_i \rVert_2$, RA (A4) y PC no lineal (A5) con $g$ según (A3).
+
+\subsection{Etapa 3: Dominancia y soporte convexo}
+Para cada plan $i$ se resolvió el problema de factibilidad
+\begin{equation}
+    \text{hallar } w \ge 0: \quad \mathbf{1}^\top w = 1, \qquad w^\top (f_i - f_j) \le 0 \quad \forall j \ne i,
+    \label{eq:soporte}
+\end{equation}
+y su versión con margen ($\max \delta$ sujeto a $w^\top(f_j - f_i) \ge \delta$), que certifica que el plan gana en una región de área positiva. Como verificación independiente, las regiones de PC se construyeron como polígonos exactos mediante recorte de semiplanos en aritmética racional (Anexo \ref{anx:lp}).
+
+\subsection{Etapa 4: Validación geométrica contra las figuras originales}
+Las páginas 647--648 se rasterizaron a 300~dpi; en cada figura se calibraron los vértices del triángulo a partir de los ejes dibujados y se trazaron sobre el escaneo las fronteras calculadas. Para la Figura 6 se planteó además un programa lineal cuyas variables son los valores de $g$ en los 43 arrepentimientos distintos de la tabla, con $g(0)=0$, $g(96{,}6)=1$, $g$ creciente y convexa (forma de la Figura 2 del artículo). Se muestrearon puntos del interior de cada región dibujada, alejados de las fronteras entre 1,1\,\% y 3,2\,\% del lado del triángulo, y se maximizó el margen $\varepsilon$ con el que el plan dibujado vence a todos los demás. Un $\varepsilon > 0$ indica que existe una $g$ convexa compatible con la figura. Como control se aplicó el mismo procedimiento a la Figura 4.
+
+\subsection{Etapa 5: Riesgo y robustez}
+Para no evaluar cada paradigma con su propia función objetivo, en la zona donde PC y RA difieren se comparó el plan de cada uno con métricas independientes: el arrepentimiento máximo sin ponderar, el arrepentimiento en el escenario menos probable, el máximo fuera del escenario más probable y la desviación estándar ponderada. La robustez de los conjuntos de planes elegibles se evaluó con 300 simulaciones de Monte Carlo por nivel, sumando ruido uniforme $\pm\delta$ a cada costo, con $\delta \in \{0{,}05;\ 0{,}25;\ 0{,}5;\ 1{,}0\}$~\pte.
+
+% ============================================================================
+% 4. RESULTADOS
+% ============================================================================
+\section{Resultados y Análisis}
+
+\subsection{Dominancia, soporte convexo y ``ceguera parcial'' de PC}
+De los 15 planes publicados, siete son eficientes (28, 29, 30, 31, 32, 33 y 42); el 34 está dominado por el 31 y los planes 35 a 41 por el 32. El problema \eqref{eq:soporte} es factible con margen positivo solo para 28, 30, 31 y 32, e infactible para 29, 33 y 42: estos tres planes son eficientes pero no soportados, de modo que PC no puede recomendarlos con ningún vector de pesos. Este resultado valida la tesis de ceguera parcial para los datos publicados. El análisis de robustez (Anexo \ref{anx:robustez}) matiza su alcance: los planes 29 y 42 nunca son elegidos por PC aun con perturbaciones de $\pm 1{,}0$~\pte, mientras que la exclusión de 33 se apoya en una diferencia de 0,2~\pte{} frente al plan 30; con ruido de $\pm 0{,}25$~\pte{} (0,02\,\% del costo), PC ya elige 33 en el 22\,\% de las simulaciones.
+
+\subsection{Mapas de decisión sobre el simplex de pesos}
+La Figura \ref{fig:mapas} presenta los mapas de decisión de las cuatro reglas y la Tabla \ref{tab:areas} sus participaciones en el área del simplex. Las fronteras de PC son rectas y se calcularon de forma exacta: la frontera 32/31 corta el eje $w_{SC1}$ en 0,711, la frontera 28/31 corta el eje $w_{SC2}$ en 0,853 y la frontera 32/28 alcanza la hipotenusa en $w_{SC1} = 0{,}4575$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.245\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig1a_pc_lineal.png}
+        \caption{PC lineal (A1)}
+        \label{fig:mapa_pc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.245\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig1b_euclidiana.png}
+        \caption{Euclidiana $\lVert w\odot r\rVert_2$}
+        \label{fig:mapa_l2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.245\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig1c_ra.png}
+        \caption{RA (A4)}
+        \label{fig:mapa_ra}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.245\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig1d_pc_no_lineal.png}
+        \caption{PC no lineal (A3)+(A5)}
+        \label{fig:mapa_pcnl}
+    \end{subfigure}
+    \caption{Plan recomendado en todo el simplex de pesos por cada regla de decisión. Eje horizontal $w_{SC2}$, eje vertical $w_{SC1}$; el origen corresponde a $w_{SC3}=1$.}
+    \label{fig:mapas}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Participación de cada plan en el área del simplex de pesos (\%).}
+\label{tab:areas}
+\begin{tabularx}{\textwidth}{lYYYYYYYc}
+\toprule
+\textbf{Regla} & \textbf{28} & \textbf{29} & \textbf{30} & \textbf{31} & \textbf{32} & \textbf{33} & \textbf{42} & \textbf{N.º planes} \\
+\midrule
+PC lineal (A1) & 15,48 & -- & 0,54 & 67,41 & 16,57 & -- & -- & 4 \\
+Euclidiana $\lVert w\odot r\rVert_2$ & 22,70 & 6,83 & 0,13 & 51,85 & 18,50 & -- & -- & 5 \\
+RA (A4) & 40,43 & 5,25 & 0,03 & 34,16 & 4,88 & 0,02 & 15,24 & 7 \\
+PC no lineal (A3)+(A5) & 23,16 & 10,09 & $<$0,01 & 59,74 & 7,00 & -- & -- & 5 \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize Fuente: elaboración propia (1,44 millones de centroides de igual área; la malla de 125.751 puntos difiere en, como máximo, 0,13 puntos porcentuales).}
+\end{table}
+
+Los resultados confirman cuantitativamente las observaciones del artículo sobre el caso de estudio: PC recomienda los planes extremos 30 y 32 (ideales de SC3 y SC1) en un área mucho mayor que RA (0,54\,\% y 16,57\,\% frente a 0,03\,\% y 4,88\,\%); PC adopta extensamente el plan 31 (67,4\,\% frente a 34,2\,\%); RA favorece el plan 28, ideal del escenario intermedio SC2 (40,4\,\%); y PC sugiere cuatro planes frente a siete de RA, sin considerar nunca 29, 33 o 42. Con pesos iguales, por ejemplo, PC elige 31 (costo esperado 1105,9) y RA elige 28 (1110,9), con arrepentimientos máximos de 39,1 y 34,5~\pte, respectivamente.
+
+\subsection{Validación geométrica contra las figuras originales}
+La Figura \ref{fig:superposicion} superpone las fronteras calculadas sobre las Figuras 4, 5 y 7 del artículo. En los tres casos las fronteras calculadas coinciden con las líneas originales, con desviaciones del orden del grosor del trazo, incluidos los detalles finos de la Figura 7: la muesca de la región 32, el vértice en ``V'' de la región 42 y la franja estrecha del plan 29. Esta coincidencia aporta dos conclusiones que la sola comparación de etiquetas no permitía: primero, indica que los 34 planes no publicados no ganan en ninguna zona visible de esas figuras, por lo que los mapas calculados con los 15 planes publicados corresponden a los del artículo; segundo, la Figura 5 se obtuvo con la convención $x_k = w_k r_{ik}$ dentro de la norma euclidiana, ya que la alternativa $(\sum_k w_k r_{ik}^2)^{1/2}$ no coincide con la figura (Anexo \ref{anx:superposiciones}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig2a_fig4_pc.png}
+        \caption{Fig.~4 vs. PC lineal}
+        \label{fig:sup_fig4}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig2b_fig5_l2.png}
+        \caption{Fig.~5 vs. $\lVert w\odot r\rVert_2$}
+        \label{fig:sup_fig5}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig2c_fig7_ra.png}
+        \caption{Fig.~7 vs. RA}
+        \label{fig:sup_fig7}
+    \end{subfigure}
+    \caption{Fronteras calculadas (rojo) superpuestas sobre las Figuras 4, 5 y 7 escaneadas de \citet{miranda1998} (negro).}
+    \label{fig:superposicion}
+\end{figure}
+
+\subsection{Arrepentimiento no lineal: la Figura 6 no es reproducible}
+La Figura 6 del artículo muestra una región del plan 42 bajo PC no lineal, que los autores atribuyen a que ``algunos arrepentimientos del plan 32 quedaron fuertemente penalizados''. Con la ecuación (A3) literal, esa región no existe. Para vencer al plan 28 en la suma (A5), el plan 42 necesita $w_{SC1} > 0{,}4298$, y para vencer al plan 32 necesita $w_{SC1} < 0{,}3119$; las condiciones son incompatibles, así que 42 no gana con ningún peso, sin importar cuántos planes se agreguen. La causa es dimensional: en \pte{} el quiebre de (A3) en $r=1$ deja casi todos los arrepentimientos en el tramo cuadrático, y con $g(r)=r^2$ el plan 42 nunca es óptimo.
+
+Una función lineal hasta un umbral $T$ y con penalización cuadrática del exceso, $g(r) = r + k(r-T)^2$ para $r \ge T$, sí hace aparecer el plan 42 y reproduce exactamente el conjunto de etiquetas de la Figura 6 para $T$ entre 5 y 25~\pte{} con $k=1$ (Anexo \ref{anx:sensibilidad}). Sin embargo, la ubica en otra zona del simplex. El programa lineal de la Etapa 4 es concluyente: ninguna función creciente y convexa reproduce las regiones de la Figura 6 ($\varepsilon < 0$ con tolerancias de 1,1\,\% a 2,5\,\% del lado), mientras que la Figura 4 es factible bajo el mismo procedimiento. La mejor $g$ convexa clasifica correctamente el 87\,\% de los puntos muestreados y solo el 24\,\% de la región 42; la ecuación (A3) literal alcanza el 76\,\%, por debajo incluso del PC lineal (78\,\%). La Figura \ref{fig:nolineal} ilustra estas funciones y sus fronteras.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.34\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3a_funciones_g.png}
+        \caption{Funciones de arrepentimiento}
+        \label{fig:funciones_g}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3b_fig6_literal.png}
+        \caption{Fig.~6 vs. (A3) literal}
+        \label{fig:fig6_literal}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3c_fig6_convexa.png}
+        \caption{Fig.~6 vs. mejor $g$ convexa}
+        \label{fig:fig6_convexa}
+    \end{subfigure}
+    \caption{Arrepentimiento no lineal y Figura 6. En (a) las funciones se normalizan por $g(96{,}6)$ y las líneas verticales marcan los arrepentimientos que deciden la región 42 (11,3; 28,3; 29,1; 34,5 y 96,3); en (b) y (c) se superponen las fronteras calculadas (rojo) sobre la Figura 6 escaneada.}
+    \label{fig:nolineal}
+\end{figure}
+
+Una función monótona pero no convexa sí es compatible con la figura, aunque contradice la forma de la Figura 2 del artículo. La explicación más plausible, que no puede comprobarse con los datos publicados, es que el arrepentimiento no lineal se aplicó sobre los valores difusos antes de defuzzificar: como $g$ es no lineal, $g(\text{defuzz}(r)) \ne \text{defuzz}(g(r))$. La tesis de que PC no lineal no equivale a RA sí se confirma: con (A3), PC no lineal recomienda cinco planes y RA siete (índice de Jaccard 5/7). Por último, la afirmación del artículo de que RA no se altera por transformaciones monótonas del arrepentimiento solo es válida si la transformación se aplica después de ponderar; con pesos distintos dentro del máximo, aplicar $g$ antes de ponderar cambia las decisiones (contraejemplo en el Anexo \ref{anx:riesgo}).
+
+\subsection{Conjunto de compromiso y áreas de estabilidad}
+La Figura \ref{fig:progresion_lp} muestra la progresión del conjunto de compromiso de \citet{zeleny1982} al variar la métrica de $L_1$ a $L_\infty$. El número de planes recomendados crece de forma monótona: 4 con $L_1$, 5 con $L_{1{,}5}$ y $L_2$ (aparece 29), 6 con $L_3$ (aparece 42) y 7 desde $L_5$ (aparece 33). Simultáneamente, el área del plan 31 cae de 67\,\% a 34\,\% y la del plan 28 sube de 15\,\% a 40\,\%. Esto valida la afirmación de que las métricas intermedias producen resultados entre PC y RA y descubren más compromisos a medida que $p$ aumenta.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.59\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig4a_progresion_lp.png}
+        \caption{Progresión de $L_1$ (PC) a $L_\infty$ (RA)}
+        \label{fig:progresion_lp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.36\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig4b_estabilidad.png}
+        \caption{Áreas de estabilidad PC = RA}
+        \label{fig:estabilidad}
+    \end{subfigure}
+    \caption{Conjunto de compromiso y estabilidad. En (a), participación de cada plan en el simplex según la métrica $L_p$ de la distancia al ideal; en (b), pesos donde PC y RA recomiendan el mismo plan (en gris, la zona de desacuerdo).}
+    \label{fig:compromiso}
+\end{figure}
+
+Las áreas de estabilidad de la Figura 8 del artículo corresponden a los pesos donde PC y RA coinciden. Esto ocurre en el 50,9\,\% del área del simplex (64.101 de los 125.751 puntos de malla, 50,97\,\%), repartido entre los planes 31 (33,5\,\%), 28 (12,5\,\%), 32 (4,9\,\%) y 30 (0,03\,\%), los mismos cuatro identificadores de la figura original. La superposición (Anexo \ref{anx:superposiciones}) reproduce la forma de la figura de manera aproximada, coherente con su título de ``áreas aproximadas''.
+
+\subsection{¿Es PC el paradigma más riesgoso?}
+PC y RA difieren en el 49,1\,\% del simplex. La Tabla \ref{tab:riesgo} compara, en esa zona, los planes de cada paradigma. Las dos primeras filas son tautológicas: cada paradigma gana en su propia función objetivo. Las cuatro restantes son métricas independientes.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comparación de riesgo entre los planes de PC y de RA en la zona de desacuerdo (49,1\,\% del simplex).}
+\label{tab:riesgo}
+\begin{tabularx}{\textwidth}{LYYY}
+\toprule
+\textbf{Métrica (arrepentimiento en \pte)} & \textbf{PC peor (\% de la zona)} & \textbf{Media PC} & \textbf{Media RA} \\
+\midrule
+Arrepentimiento esperado $\sum_k w_k r_{ik}$ (objetivo de PC) & 0,0 & 16,90 & 22,81 \\
+Máximo ponderado $\max_k w_k r_{ik}$ (objetivo de RA) & 100,0 & 14,94 & 13,48 \\
+\midrule
+Máximo sin ponderar $\max_k r_{ik}$ \citep{savage1951} & 91,8 & 52,53 & 53,77 \\
+Arrepentimiento en el escenario menos probable & 69,2 & 24,83 & 32,72 \\
+Máximo fuera del escenario más probable & 62,8 & 41,32 & 50,72 \\
+Desviación estándar ponderada del arrepentimiento & 88,7 & 20,39 & 16,25 \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize Fuente: elaboración propia (centroides de igual área). El detalle por pares de planes se presenta en el Anexo \ref{anx:riesgo}.}
+\end{table}
+
+La evidencia es mixta. En frecuencia, el plan de PC es más riesgoso: tiene mayor arrepentimiento máximo en el 92\,\% de la zona de desacuerdo y mayor dispersión en el 89\,\%. En magnitud, sin embargo, las medias favorecen a PC en tres de las cuatro métricas. La causa es la ponderación dentro del máximo en (A4): cuando $w_{SC3}$ es pequeño, RA descuenta el escenario SC3 y elige el plan 42, cuyo arrepentimiento en ese escenario es 96,3~\pte{}, frente a 34,5 o 39,1 de los planes 28 y 31 que elige PC en el 3,9\,\% del simplex. Es decir, RA tal como lo formula (A4) también admite futuros poco probables con arrepentimientos altos, que es justamente la crítica que el artículo dirige a PC en su conclusión 3. El criterio minimax clásico, sin pesos, elegiría siempre el plan 28 (arrepentimiento máximo 34,5).
+
+\subsection{Síntesis de la validación}
+La Tabla \ref{tab:veredictos} resume el veredicto para cada afirmación del artículo.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Veredicto por afirmación de \citet{miranda1998}.}
+\label{tab:veredictos}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.33\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} L}
+\toprule
+\textbf{Afirmación} & \textbf{Veredicto} & \textbf{Evidencia} \\
+\midrule
+Ideales 32, 28 y 30 por escenario & Validada & Mínimos 968,8; 1059,2; 1246,1 (Tabla \ref{tab:datos}). \\
+PC equivale a arrepentimiento lineal (A2) & Validada & Demostración analítica; mismos mapas. \\
+PC es medio ciego: no elige 29, 33 ni 42 & Validada & LP de soporte infactible; robusta para 29 y 42, frágil para 33. \\
+PC favorece los extremos 30 y 32 y adopta 31 & Validada & 0,54/16,57\,\% vs. 0,03/4,88\,\%; 31: 67,4 vs. 34,2\,\%. \\
+Figuras 4, 5 y 7 & Reproducidas & Fronteras coincidentes con el escaneo (Figura \ref{fig:superposicion}). \\
+$L_2$ y PC no lineal son intermedios; más compromisos de $L_1$ a $L_\infty$ & Validada & Progresión 4, 5, 6 y 7 planes (Figura \ref{fig:progresion_lp}). \\
+PC no lineal descubre el plan 42 (Fig. 6) & No reproducible & Imposible con (A3); ninguna $g$ convexa reproduce las regiones. \\
+PC no lineal no equivale a RA & Validada & Conjuntos distintos (Jaccard 5/7). \\
+RA invariante a transformaciones monótonas & Parcial & Solo si $g$ se aplica después de ponderar. \\
+Áreas de estabilidad (Fig. 8) & Validada (aprox.) & 50,9\,\% del simplex; planes 28, 30, 31 y 32. \\
+PC es más riesgoso & Parcial & Más frecuente (92\,\%), no de mayor magnitud media. \\
+Supuestos de compensación de PC & No evaluable & Argumento conceptual sin datos de recurrencia. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% 5. CONCLUSIONES
+% ============================================================================
+\section{Conclusiones}
+
+\begin{enumerate}
+    \item Los resultados centrales del caso de estudio de \citet{miranda1998} son reproducibles a partir de los 15 planes publicados. Las fronteras de las Figuras 4, 5 y 7 coinciden con las calculadas, lo que indica que los planes no publicados no intervienen en esos mapas y que la Figura 5 usa la convención $x_k = w_k r_{ik}$ en la norma euclidiana.
+    \item La tesis de ceguera parcial de PC queda demostrada para los datos publicados: de siete planes eficientes, solo cuatro son soportados por una suma ponderada. La exclusión de 29 y 42 es robusta, pero la de 33 depende de diferencias de costo (0,2~\pte) muy inferiores a la precisión esperable de un modelo difuso optimizado con un algoritmo genético.
+    \item La Figura 6 no es reproducible. La ecuación (A3) literal impide matemáticamente que el plan 42 sea elegido, y ninguna función de arrepentimiento creciente y convexa reproduce las regiones dibujadas. La explicación más plausible es que el arrepentimiento no lineal se aplicó sobre valores difusos antes de defuzzificar, información que el artículo no publica.
+    \item La progresión de $L_1$ a $L_\infty$ confirma el argumento del conjunto de compromiso: las métricas intermedias recomiendan más planes de compromiso, y PC y RA coinciden en cerca de la mitad del simplex (50,9\,\%), lo que da sustento cuantitativo a las áreas de estabilidad.
+    \item La afirmación de que PC es más riesgoso solo se valida parcialmente. Al ponderar los arrepentimientos por la probabilidad dentro del máximo, RA también descuenta los escenarios poco probables y puede recomendar planes con arrepentimientos altos en ellos. La superioridad de RA depende, por tanto, de la métrica de riesgo y de las preferencias del decisor, y no se sigue de forma general del ejemplo.
+    \item Para trabajos futuros se recomienda publicar la matriz completa de costos, los valores difusos y los coeficientes de la función de arrepentimiento (Anexo \ref{anx:limites}), y evaluar el criterio minimax clásico de \citet{savage1951} como referencia adicional de aversión al riesgo.
+\end{enumerate}
+
+% ============================================================================
+% REFERENCIAS
+% ============================================================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem[Das y Dennis(1997)]{das1997}
+Das, I. y Dennis, J.~E. (1997).
+\newblock A closer look at drawbacks of minimizing weighted sums of objectives for Pareto set generation in multicriteria optimization problems.
+\newblock {\em Structural Optimization}, 14(1):63--69.
+
+\bibitem[Ehrgott(2005)]{ehrgott2005}
+Ehrgott, M. (2005).
+\newblock {\em Multicriteria Optimization}, 2.ª ed.
+\newblock Springer, Berlín.
+
+\bibitem[Merrill y Wood(1990)]{merrill1990}
+Merrill, H.~M. y Wood, A.~J. (1990).
+\newblock Risk and uncertainty in power system planning.
+\newblock En {\em 10th Power Systems Computation Conference (PSCC)}, Graz, Austria.
+
+\bibitem[Miranda y Proença(1995)]{miranda1995}
+Miranda, V. y Proença, L.~M. (1995).
+\newblock A general methodology for distribution planning under uncertainty, including genetic algorithms and fuzzy models in a multi-criteria environment.
+\newblock En {\em Proceedings of Stockholm Power Tech (SPT'95)}, pp. 832--837, Estocolmo, Suecia.
+
+\bibitem[Miranda y Proença(1998)]{miranda1998}
+Miranda, V. y Proença, L.~M. (1998).
+\newblock Why risk analysis outperforms probabilistic choice as the effective decision support paradigm for power system planning.
+\newblock {\em IEEE Transactions on Power Systems}, 13(2):643--648.
+
+\bibitem[Miranda et~al.(1994)]{miranda1994}
+Miranda, V., Ranito, J.~V. y Proença, L.~M. (1994).
+\newblock Genetic algorithms in optimal multistage distribution network planning.
+\newblock {\em IEEE Transactions on Power Systems}, 9(4):1927--1933.
+
+\bibitem[Savage(1951)]{savage1951}
+Savage, L.~J. (1951).
+\newblock The theory of statistical decision.
+\newblock {\em Journal of the American Statistical Association}, 46(253):55--67.
+
+\bibitem[Zeleny(1982)]{zeleny1982}
+Zeleny, M. (1982).
+\newblock {\em Multiple Criteria Decision Making}.
+\newblock McGraw-Hill, Nueva York.
+
+\end{thebibliography}
+
+% ============================================================================
+% ANEXOS
+% ============================================================================
+\newpage
+\appendix
+\section*{ANEXOS DEL INFORME}
+\addcontentsline{toc}{section}{Anexos}
+
+% ----------------------------------------------------------------------------
+\section{Anexo A: Formulación de las Pruebas de Programación Lineal}
+\label{anx:lp}
+
+\textbf{Soporte con margen.} Para el plan $i$, con $f_i \in \mathbb{R}^3$ y piso $\underline{w} \ge 0$ en cada peso:
+\begin{equation}
+    \max_{w,\,\delta} \; \delta \quad \text{s.a.} \quad w^\top (f_j - f_i) \ge \delta \;\; \forall j \ne i, \qquad \mathbf{1}^\top w = 1, \qquad w \ge \underline{w}, \qquad \delta \ge 0.
+\end{equation}
+Con $\underline{w}=0$ y $\delta$ libre se obtiene la factibilidad \eqref{eq:soporte}; con $\underline{w} = 0{,}001$ y $\delta > 0$ se certifica que el plan es el único óptimo en una región con todos los pesos positivos. Se resolvió con HiGHS (\texttt{scipy.optimize.linprog}).
+
+\textbf{Polígonos exactos de PC.} En coordenadas $(w_{SC2}, w_{SC1})$ y con $w_{SC3} = 1 - w_{SC1} - w_{SC2}$, la región de $i$ es la intersección del triángulo con los semiplanos $(d_{2}-d_{3})\,w_{SC2} + (d_{1}-d_{3})\,w_{SC1} + d_{3} \le 0$, con $d = f_i - f_j$. El recorte de Sutherland--Hodgman en aritmética racional da vértices y áreas exactas (Tabla \ref{tab:poligonos}).
+
+\textbf{Función de arrepentimiento compatible con la Figura 6.} Sean $v_1 < \dots < v_{43}$ los arrepentimientos distintos de la tabla y $g_m = g(v_m)$. Para cada punto muestreado $s$ (pesos $w_s$, plan dibujado $i_s$):
+\begin{align}
+    \max_{g,\,\varepsilon} \; & \varepsilon \\
+    \text{s.a.} \; & \textstyle\sum_k w_{sk}\,\big[g(r_{jk}) - g(r_{i_s k})\big] \ge \varepsilon \qquad \forall s,\; \forall j \ne i_s, \\
+    & g_{m+1} \ge g_m, \qquad \frac{g_{m+1}-g_m}{v_{m+1}-v_m} \ge \frac{g_m-g_{m-1}}{v_m-v_{m-1}}, \qquad g(0) = 0,\; g(96{,}6) = 1.
+\end{align}
+Sin la restricción de convexidad se obtiene el caso monótono. El ajuste ``blando'' minimiza la suma de holguras de las restricciones de región.
+
+% ----------------------------------------------------------------------------
+\section{Anexo B: Dominancia, Soporte y Fronteras Exactas de PC}
+\label{anx:soporte}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Costos de los planes dominados y prueba de soporte de los planes eficientes.}
+\label{tab:soporte}
+\begin{tabularx}{\textwidth}{cYYYL}
+\toprule
+\textbf{Plan} & \textbf{SC1} & \textbf{SC2} & \textbf{SC3} & \textbf{Dominancia / soporte (pesos testigo; margen $\delta$ en \pte)} \\
+\midrule
+28 & 1003,3 & 1059,2 & 1270,3 & Soportado: $(0{,}3911;\ 0{,}6079;\ 0{,}0010)$; $\delta = 4{,}268$ \\
+30 & 1010,5 & 1072,7 & 1246,1 & Soportado: $(0{,}0010;\ 0{,}0010;\ 0{,}9980)$; $\delta = 0{,}200$ \\
+31 & 1007,9 & 1063,3 & 1246,5 & Soportado: $(0{,}0010;\ 0{,}2239;\ 0{,}7751)$; $\delta = 1{,}797$ \\
+32 & 968,8 & 1088,3 & 1342,7 & Soportado: $(0{,}9980;\ 0{,}0010;\ 0{,}0010)$; $\delta = 11{,}276$ \\
+29, 33, 42 & \multicolumn{3}{c}{(Tabla \ref{tab:datos})} & Eficientes no soportados: LP infactible para todo $w \ge 0$ \\
+35 & 1004,5 & 1145,1 & 1557,9 & Dominado por 28, 29, 32 y 36--42 \\
+36 & 1001,2 & 1138,8 & 1536,8 & Dominado por 32 y 37--42 \\
+37 & 987,6 & 1125,3 & 1520,3 & Dominado por 32, 38, 41 y 42 \\
+38 & 986,5 & 1124,3 & 1519,4 & Dominado por 32, 41 y 42 \\
+39 & 987,9 & 1117,4 & 1497,0 & Dominado por 32, 41 y 42 \\
+40 & 994,2 & 1101,4 & 1356,2 & Dominado por 32, 41 y 42 \\
+41 & 981,6 & 1089,0 & 1343,9 & Dominado por 32 y 42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Regiones exactas de PC lineal: vértices $(w_{SC2};\ w_{SC1})$ y área.}
+\label{tab:poligonos}
+\begin{tabularx}{\textwidth}{cLc}
+\toprule
+\textbf{Plan} & \textbf{Vértices} & \textbf{Área (\%)} \\
+\midrule
+28 & $(0{,}853;\,0)$, $(1;\,0)$, $(0{,}5425;\,0{,}4575)$, $(0{,}2784;\,0{,}5645)$ & 15,48 \\
+30 & $(0;\,0)$, $(0{,}0408;\,0)$, $(0;\,0{,}1333)$ & 0,54 \\
+31 & $(0{,}0408;\,0)$, $(0{,}853;\,0)$, $(0{,}2784;\,0{,}5645)$, $(0;\,0{,}711)$, $(0;\,0{,}1333)$ & 67,41 \\
+32 & $(0{,}5425;\,0{,}4575)$, $(0;\,1)$, $(0;\,0{,}711)$, $(0{,}2784;\,0{,}5645)$ & 16,57 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Anexo C: Sensibilidad de la Distancia Euclidiana y del Arrepentimiento No Lineal}
+\label{anx:sensibilidad}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Variantes de la distancia euclidiana (participación en la malla de 125.751 puntos, \%).}
+\label{tab:l2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth} L c}
+\toprule
+\textbf{Operacionalización} & \textbf{Planes elegidos} & \textbf{Coincide con Fig. 5} \\
+\midrule
+$\lVert w\odot r\rVert_2 = (\sum_k w_k^2 r_k^2)^{1/2}$ & 28: 22,70; 29: 6,81; 30: 0,14; 31: 51,80; 32: 18,55 & Sí (Figura \ref{fig:sup_fig5}) \\
+$(\sum_k w_k r_k^2)^{1/2}$ & 28: 23,11; 29: 10,08; 30: $<$0,01; 31: 59,71; 32: 7,10 & No (Figura \ref{fig:sup_fig5_alt}) \\
+$\lVert r\rVert_2$ sin pesos & 31: 100 & No \\
+$\lVert w\odot f\rVert_2$ sobre costos & 28: 21,62; 30: 7,70; 31: 47,29; 32: 23,39 & No (falta 29) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Funciones de arrepentimiento no lineal en PC: región del plan 42 y ajuste a la Figura 6.}
+\label{tab:nolineal}
+\begin{tabularx}{\textwidth}{LYYY}
+\toprule
+\textbf{Función $g(r)$} & \textbf{Área del plan 42 (\%)} & \textbf{Etiquetas = Fig. 6} & \textbf{Ajuste a la Fig. 6 (\%)} \\
+\midrule
+Lineal (PC) & 0 & No & 78,2 \\
+(A3) literal en \pte & 0 & No & 75,9 \\
+(A3) con cambio de unidad, escala global ($10^{-8}$ a $10^{8}$) & 0 & No & -- \\
+(A3) relativa al ideal o normalizada por escenario & 0 & No & -- \\
+$r^3$ & 0,39 & No (sin 30) & 67,1 \\
+$r + (r-10)^2$ para $r \ge 10$ & 1,70 & Sí & 72,3 \\
+$r + (r-15)^2$ para $r \ge 15$ & 1,12 & Sí & 55,8 \\
+$r + (r-20)^2$ para $r \ge 20$ & 0,45 & Sí & 39,4 \\
+Mejor $g$ convexa (LP, ajuste blando) & -- & -- & 86,8 (42: 24) \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize Ajuste: porcentaje de puntos muestreados del interior de las regiones dibujadas que la regla asigna al plan correcto (tolerancia 1,1\,\% del lado; regiones 28, 29, 31, 32 y 42).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Margen máximo $\varepsilon$ del LP de la Figura 6 según la tolerancia de digitalización.}
+\label{tab:lp_robusto}
+\begin{tabularx}{\textwidth}{cYYYc}
+\toprule
+\textbf{Tolerancia (\% del lado)} & \textbf{Fig. 6, $g$ convexa} & \textbf{Fig. 6, $g$ monótona} & \textbf{Control Fig. 4, $g$ convexa} & \textbf{Puntos de la región 42} \\
+\midrule
+1,1 & $-0{,}0221$ & $+0{,}0022$ & $+0{,}0049$ & 33 \\
+1,8 & $-0{,}0142$ & $+0{,}0036$ & $+0{,}0068$ & 10 \\
+2,5 & $-0{,}0074$ & $+0{,}0088$ & $+0{,}0078$ & 0 \\
+3,2 & $-0{,}0002$ & $+0{,}0200$ & $+0{,}0087$ & 0 \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize $\varepsilon > 0$: existe una $g$ compatible con la figura. Desde 2,5\,\% la región 42 es demasiado angosta para muestrearse, y aun así la geometría de 28, 29, 31 y 32 es incompatible con una $g$ convexa.}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Anexo D: Superposiciones Adicionales}
+\label{anx:superposiciones}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figA1a_fig5_alternativa.png}
+        \caption{Fig.~5 vs. $(\sum_k w_k r_k^2)^{1/2}$}
+        \label{fig:sup_fig5_alt}
+    \end{subfigure}
+    \hspace{0.05\textwidth}
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figA1b_fig8_estabilidad.png}
+        \caption{Fig.~8 vs. PC = RA}
+        \label{fig:sup_fig8}
+    \end{subfigure}
+    \caption{Superposiciones adicionales (rojo: fronteras calculadas). En (a), la convención alternativa $(\sum_k w_k r_k^2)^{1/2}$ no reproduce la Figura 5; en (b), fronteras de coincidencia PC = RA sobre la Figura 8 (zona sombreada: desacuerdo).}
+    \label{fig:anexo_sup}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{Anexo E: Robustez ante Perturbaciones de los Costos}
+\label{anx:robustez}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Porcentaje de 300 simulaciones en que cada plan aparece en el mapa de decisión, con ruido uniforme $\pm\delta$ en los costos.}
+\label{tab:robustez}
+\begin{tabularx}{\textwidth}{cYYYYYYY}
+\toprule
+\textbf{$\delta$ (\pte)} & \textbf{PC = Fig. 4} & \textbf{RA = Fig. 7} & \textbf{PC elige 30} & \textbf{PC elige 33} & \textbf{PC elige 29 o 42} & \textbf{RA elige 33} & \textbf{RA elige 42} \\
+\midrule
+0,05 & 100 & 100 & 100 & 0 & 0 & 100 & 100 \\
+0,25 & 76 & 62 & 82 & 22 & 0 & 69 & 100 \\
+0,50 & 54 & 41 & 61 & 37 & 0 & 58 & 100 \\
+1,00 & 39 & 25 & 47 & 36 & 0 & 55 & 92 \\
+\bottomrule
+\end{tabularx}
+\caption*{\scriptsize $\delta = 0{,}05$ equivale al redondeo de la tabla publicada. El área mediana del plan 42 en RA se mantiene en 15,1--15,2\,\% hasta $\delta = 0{,}5$ y baja a 9,8\,\% con $\delta = 1{,}0$.}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Anexo F: Detalle del Análisis de Riesgo e Invariancia de RA}
+\label{anx:riesgo}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Pares de planes (PC, RA) en la zona de desacuerdo y sus arrepentimientos máximos sin ponderar.}
+\label{tab:pares}
+\begin{tabularx}{\textwidth}{ccYYLL}
+\toprule
+\textbf{PC} & \textbf{RA} & \textbf{Área (\%)} & \textbf{$\max_k r$ PC / RA} & \textbf{$r$ del plan PC} & \textbf{$r$ del plan RA} \\
+\midrule
+31 & 28 & 27,68 & 39,1 / 34,5 & (39,1; 4,1; 0,4) & (34,5; 0,0; 24,2) \\
+32 & 42 & 11,39 & 96,6 / 96,3 & (0,0; 29,1; 96,6) & (11,3; 28,3; 96,3) \\
+31 & 29 & 5,25 & 39,1 / 34,9 & (39,1; 4,1; 0,4) & (34,9; 7,2; 21,1) \\
+28 & 42 & 2,87 & 34,5 / 96,3 & (34,5; 0,0; 24,2) & (11,3; 28,3; 96,3) \\
+31 & 42 & 0,98 & 39,1 / 96,3 & (39,1; 4,1; 0,4) & (11,3; 28,3; 96,3) \\
+30 & 31 & 0,49 & 41,7 / 39,1 & (41,7; 13,5; 0,0) & (39,1; 4,1; 0,4) \\
+32 & 28 & 0,30 & 96,6 / 34,5 & (0,0; 29,1; 96,6) & (34,5; 0,0; 24,2) \\
+28 & 31 & 0,16 & 34,5 / 39,1 & (34,5; 0,0; 24,2) & (39,1; 4,1; 0,4) \\
+30 & 33 & 0,02 & 41,7 / 41,5 & (41,7; 13,5; 0,0) & (41,5; 13,6; 0,2) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En el par más frecuente (31 frente a 28) PC es más riesgoso. En el segundo (32 frente a 42) la diferencia es de solo 0,3~\pte. En los pares que involucran al plan 42 con 28 o 31 (3,9\,\% del simplex), RA elige un plan con arrepentimiento máximo casi tres veces mayor.
+
+\textbf{Contraejemplo de invariancia.} Sean dos planes con arrepentimientos $A = (10, 0)$ y $B = (0, 2)$, pesos $w = (0{,}1;\ 1)$ y $g(x) = x^2$ para $x \ge 1$. Con arrepentimiento lineal, $\max(w \odot A) = 1 < 2 = \max(w \odot B)$ y RA elige $A$. Aplicando $g$ antes de ponderar, $\max(w \odot g(A)) = 10 > 4 = \max(w \odot g(B))$ y RA elige $B$. En cambio, $\max_k g(w_k r_k) = g(\max_k w_k r_k)$ para todo $g$ creciente, por lo que la invariancia afirmada en el artículo solo se cumple si la transformación se aplica después de ponderar.
+
+% ----------------------------------------------------------------------------
+\section{Anexo G: Información No Publicada y Límites de Reproducibilidad}
+\label{anx:limites}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Información necesaria para una réplica completa que el artículo no publica.}
+\label{tab:faltantes}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.25\textwidth} L}
+\toprule
+\textbf{Elemento} & \textbf{Información faltante y efecto} \\
+\midrule
+Planes & Costos de 34 de los 49 planes. Las superposiciones indican que no intervienen en las Figuras 4, 5 y 7. \\
+Modelo de red & Topología, parámetros eléctricos, cargas por etapa y costos unitarios de la red de 54 nodos. \\
+Modelo difuso & Cargas difusas, pesos de compromiso entre criterios y método de defuzzificación \citep{miranda1995}. \\
+Algoritmo genético & Codificación, población, operadores, semillas y criterio de parada \citep{miranda1994}. \\
+Arrepentimiento no lineal & Unidades de $f - f^{opt}$, coeficientes y si se aplicó antes o después de defuzzificar; impide replicar la Figura 6. \\
+Pesos & Interpretación de $w_k$ (probabilidades o preferencias) y distribución para dar significado probabilístico a las áreas. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Anexo H: Código Fuente y Reproducibilidad}
+\label{anx:codigo}
+
+Los scripts se entregan junto con este informe, en la carpeta del proyecto:
+\begin{itemize}
+    \item \texttt{validacion\_articulo.py}: transcripción de la tabla, prueba de soporte por LP, malla de 125.751 puntos con aritmética entera exacta, variantes de distancia euclidiana y de arrepentimiento no lineal, y archivos CSV de resultados.
+    \item \texttt{auditoria\_independiente/}: verificación independiente en nueve scripts (polígonos exactos y áreas, riesgo, familias no lineales, superposiciones, LP de la Figura 6 y su robustez, Monte Carlo y progresión $L_p$), ejecutables con \texttt{ejecutar\_todo.sh}.
+    \item \texttt{informe/generar\_figuras.py}: generación de todas las figuras de este informe a partir del PDF del artículo.
+\end{itemize}
+Requisitos: Python~3 con NumPy, SciPy, Matplotlib y Pillow, y la herramienta \texttt{pdftoppm} (Poppler) para rasterizar el artículo. Las dos implementaciones producen los mismos conjuntos de planes, y sus participaciones difieren en, como máximo, 0,13 puntos porcentuales.
+
+% ----------------------------------------------------------------------------
+\section{Anexo I: Declaración de Uso Ético y Transparente de Inteligencia Artificial}
+
+En cumplimiento estricto de los lineamientos institucionales sobre el uso de Inteligencia Artificial Generativa (IAG) de la Universidad de los Andes, los autores declaramos que:
+\begin{itemize}
+    \item Se emplearon modelos de lenguaje como herramientas de apoyo para la estructuración de sintaxis en \LaTeX, el desarrollo y la depuración de scripts de verificación en Python y la revisión de consistencia de la redacción técnica.
+    \item Todos los análisis técnicos, interpretaciones del artículo, decisiones metodológicas y conclusiones fueron revisados, verificados y validados conceptual y numéricamente por los integrantes del grupo, manteniendo la autoría intelectual íntegra del trabajo.
+    \item Los datos utilizados provienen exclusivamente del artículo analizado, y los scripts se entregan para garantizar la reproducibilidad total de los resultados.
+\end{itemize}
+
+\end{document}

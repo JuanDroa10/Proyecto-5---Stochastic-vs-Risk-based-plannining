@@ -1,0 +1,188 @@
+===== 01_recalculo_exacto_y_areas
+Ideales: [968.8, 1059.2, 1246.1] argmin: [32, 28, 30]
+Regrets:
+  28: [34.5, 0.0, 24.2]
+  29: [34.9, 7.2, 21.1]
+  30: [41.7, 13.5, 0.0]
+  31: [39.1, 4.1, 0.4]
+  32: [0.0, 29.1, 96.6]
+  33: [41.5, 13.6, 0.2]
+  34: [39.9, 5.2, 2.4]
+  35: [35.7, 85.9, 311.8]
+  36: [32.4, 79.6, 290.7]
+  37: [18.8, 66.1, 274.2]
+  38: [17.7, 65.1, 273.3]
+  39: [19.1, 58.2, 250.9]
+  40: [25.4, 42.2, 110.1]
+  41: [12.8, 29.8, 97.8]
+  42: [11.3, 28.3, 96.3]
+No dominadas: [28, 29, 30, 31, 32, 33, 42]
+Dominadas: {34: [31], 35: [28, 29, 32, 36, 37, 38, 39, 40, 41, 42], 36: [32, 37, 38, 39, 40, 41, 42], 37: [32, 38, 41, 42], 38: [32, 41, 42], 39: [32, 41, 42], 40: [32, 41, 42], 41: [32, 42]}
+
+PC lineal: areas EXACTAS (fraccion del triangulo) y vertices (w2,w1):
+  28: 15.4819%  vertices=[(0.853, 0.0), (1.0, 0.0), (0.5425, 0.4575), (0.2784, 0.5645)]
+  30: 0.5442%  vertices=[(0.0, 0.0), (0.0408, 0.0), (0.0, 0.1333)]
+  31: 67.4068%  vertices=[(0.0408, 0.0), (0.853, 0.0), (0.2784, 0.5645), (0.0, 0.711), (0.0, 0.1333)]
+  32: 16.5671%  vertices=[(0.5425, 0.4575), (0.0, 1.0), (0.0, 0.711), (0.2784, 0.5645)]
+  suma areas = 1.0
+
+Centroides: 1440000 (N=1200)
+
+Fraccion de AREA (centroides) vs fraccion de PUNTOS (proyecto):
+  PC lineal  sum w C: 28: 15.48% (proy 15.51%), 30: 0.54% (proy 0.58%), 31: 67.41% (proy 67.28%), 32: 16.57% (proy 16.64%)
+  L2 ||w*r||2: 28: 22.70% (proy 22.70%), 29: 6.83% (proy 6.81%), 30: 0.13% (proy 0.14%), 31: 51.85% (proy 51.80%), 32: 18.50% (proy 18.55%)
+  RA max(w*r): 28: 40.43% (proy 40.37%), 29: 5.25% (proy 5.23%), 30: 0.03% (proy 0.04%), 31: 34.16% (proy 34.19%), 32: 4.88% (proy 4.92%), 33: 0.02% (proy 0.02%), 42: 15.24% (proy 15.23%)
+  PC-NL sum w g(r) (ec.3 literal): 28: 23.16% (proy 23.12%), 29: 10.09% (proy 10.09%), 30: 0.00% (proy 0.00%), 31: 59.74% (proy 59.70%), 32: 7.00% (proy 7.10%)
+
+Estabilidad PC==RA (area): 50.869%  por sol: {28: np.float64(12.45), 30: np.float64(0.034), 31: np.float64(33.51), 32: np.float64(4.875)}
+PC float == PC exacto en todos los centroides: True
+===== 02_riesgo_PC_vs_RA
+PC y RA difieren en 49.13% del area
+
+Zona de desacuerdo (porcentajes sobre esa zona):
+  E[regret] = sum w r   (objetivo PC: tautologico)           PC peor en   0.00% | PC mejor en 100.00% | media PC   16.90 vs RA   22.81
+  max_k w r             (objetivo RA: tautologico)           PC peor en 100.00% | PC mejor en   0.00% | media PC   14.94 vs RA   13.48
+  max_k r  (minimax regret clasico, SIN pesos)               PC peor en  91.84% | PC mejor en   8.16% | media PC   52.53 vs RA   53.77
+  regret si ocurre el escenario MENOS probable               PC peor en  69.24% | PC mejor en  30.76% | media PC   24.83 vs RA   32.72
+  max regret fuera del escenario MAS probable                PC peor en  62.82% | PC mejor en  37.18% | media PC   41.32 vs RA   50.72
+  desv. estandar del regret (ponderada)                      PC peor en  88.70% | PC mejor en  11.30% | media PC   20.39 vs RA   16.25
+
+Pares (PC elige, RA elige) en zona de desacuerdo, % del area total:
+  PC 31 -> RA 28:  27.68%   max r:   39.1 vs   34.5   r_PC=[39.1  4.1  0.4]  r_RA=[34.5  0.  24.2]
+  PC 32 -> RA 42:  11.39%   max r:   96.6 vs   96.3   r_PC=[ 0.  29.1 96.6]  r_RA=[11.3 28.3 96.3]
+  PC 31 -> RA 29:   5.25%   max r:   39.1 vs   34.9   r_PC=[39.1  4.1  0.4]  r_RA=[34.9  7.2 21.1]
+  PC 28 -> RA 42:   2.87%   max r:   34.5 vs   96.3   r_PC=[34.5  0.  24.2]  r_RA=[11.3 28.3 96.3]
+  PC 31 -> RA 42:   0.98%   max r:   39.1 vs   96.3   r_PC=[39.1  4.1  0.4]  r_RA=[11.3 28.3 96.3]
+  PC 30 -> RA 31:   0.49%   max r:   41.7 vs   39.1   r_PC=[41.7 13.5  0. ]  r_RA=[39.1  4.1  0.4]
+  PC 32 -> RA 28:   0.30%   max r:   96.6 vs   34.5   r_PC=[ 0.  29.1 96.6]  r_RA=[34.5  0.  24.2]
+  PC 28 -> RA 31:   0.16%   max r:   34.5 vs   39.1   r_PC=[34.5  0.  24.2]  r_RA=[39.1  4.1  0.4]
+  PC 30 -> RA 33:   0.02%   max r:   41.7 vs   41.5   r_PC=[41.7 13.5  0. ]  r_RA=[41.5 13.6  0.2]
+
+Minimax regret clasico (sin pesos): {28: 34.5, 29: 34.90000000000009, 30: 41.700000000000045, 31: 39.10000000000002, 33: 41.5, 34: 39.90000000000009}
+  -> elige siempre 28 (independiente de w)
+===== 03_fig6_familias_no_lineales
+F1  g(r)=r^p
+  p=1    42=  0.00%  set==Fig6:False  28:15.48 30:0.54 31:67.41 32:16.57
+  p=1.5  42=  0.00%  set==Fig6:False  28:18.35 29:1.83 30:0.01 31:68.77 32:11.04
+  p=2    42=  0.00%  set==Fig6:False  28:23.16 29:10.08 31:59.76 32:7.00
+  p=2.5  42=  0.01%  set==Fig6:False  28:24.56 29:23.20 31:47.82 32:4.41 42:0.01
+  p=2.8  42=  0.20%  set==Fig6:False  28:25.04 29:30.97 31:40.65 32:3.15 42:0.20
+  p=3    42=  0.39%  set==Fig6:False  28:25.58 29:35.46 31:36.18 32:2.40 42:0.39
+  p=3.5  42=  0.76%  set==Fig6:False  28:28.02 29:43.72 31:26.51 32:1.00 42:0.76
+  p=4    42=  0.84%  set==Fig6:False  28:31.72 29:48.11 31:19.06 32:0.26 42:0.84
+  p=5    42=  0.41%  set==Fig6:False  28:41.18 29:48.81 31:9.59 32:0.01 42:0.41
+  p=6    42=  0.16%  set==Fig6:False  28:51.65 29:43.43 31:4.77 42:0.16
+
+F2  g(r)= r si r<T ;  r + k (r-T)^2 si r>=T   (r en PTE x10^6; continua, convexa)
+  T=0   k=0.05  42=  0.00% 30= 0.07% set==Fig6:False [28, 29, 30, 31, 32]
+  T=0   k=0.2   42=  0.00% 30= 0.01% set==Fig6:False [28, 29, 30, 31, 32]
+  T=0   k=1     42=  0.00% 30= 0.00% set==Fig6:False [28, 29, 30, 31, 32]
+  T=0   k=5     42=  0.00% 30= 0.00% set==Fig6:False [28, 29, 31, 32]
+  T=5   k=0.05  42=  0.00% 30= 0.10% set==Fig6:False [28, 29, 30, 31, 32]
+  T=5   k=0.2   42=  0.00% 30= 0.02% set==Fig6:False [28, 29, 30, 31, 32]
+  T=5   k=1     42=  0.02% 30= 0.00% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=5   k=5     42=  0.12% 30= 0.00% set==Fig6:False [28, 29, 31, 32, 42]
+  T=10  k=0.05  42=  0.00% 30= 0.14% set==Fig6:False [28, 29, 30, 31, 32]
+  T=10  k=0.2   42=  0.00% 30= 0.04% set==Fig6:False [28, 29, 30, 31, 32]
+  T=10  k=1     42=  1.70% 30= 0.00% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=10  k=5     42=  4.08% 30= 0.00% set==Fig6:False [28, 29, 31, 32, 42]
+  T=15  k=0.05  42=  0.00% 30= 0.17% set==Fig6:False [28, 29, 30, 31, 32]
+  T=15  k=0.2   42=  0.00% 30= 0.05% set==Fig6:False [28, 29, 30, 31, 32]
+  T=15  k=1     42=  1.12% 30= 0.01% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=15  k=5     42=  3.36% 30= 0.00% set==Fig6:False [28, 29, 31, 32, 42]
+  T=20  k=0.05  42=  0.00% 30= 0.20% set==Fig6:False [28, 29, 30, 31, 32]
+  T=20  k=0.2   42=  0.00% 30= 0.07% set==Fig6:False [28, 29, 30, 31, 32]
+  T=20  k=1     42=  0.45% 30= 0.01% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=20  k=5     42=  2.04% 30= 0.00% set==Fig6:False [28, 29, 31, 32, 42]
+  T=25  k=0.05  42=  0.00% 30= 0.23% set==Fig6:False [28, 29, 30, 31, 32]
+  T=25  k=0.2   42=  0.00% 30= 0.09% set==Fig6:False [28, 29, 30, 31, 32]
+  T=25  k=1     42=  0.04% 30= 0.02% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=25  k=5     42=  0.82% 30= 0.00% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=28  k=0.05  42=  0.00% 30= 0.26% set==Fig6:False [28, 29, 30, 31, 32]
+  T=28  k=0.2   42=  0.00% 30= 0.10% set==Fig6:False [28, 29, 30, 31, 32]
+  T=28  k=1     42=  0.00% 30= 0.02% set==Fig6:False [28, 29, 30, 31, 32]
+  T=28  k=5     42=  0.08% 30= 0.00% set==Fig6:True  [28, 29, 30, 31, 32, 42]
+  T=30  k=0.05  42=  0.00% 30= 0.29% set==Fig6:False [28, 29, 30, 31, 32]
+  T=30  k=0.2   42=  0.00% 30= 0.12% set==Fig6:False [28, 29, 30, 31, 32]
+  T=30  k=1     42=  0.00% 30= 0.03% set==Fig6:False [28, 29, 30, 31, 32]
+  T=30  k=5     42=  0.00% 30= 0.00% set==Fig6:False [28, 29, 30, 31, 32]
+  T=40  k=0.05  42=  0.00% 30= 0.52% set==Fig6:False [28, 29, 30, 31, 32]
+  T=40  k=0.2   42=  0.00% 30= 0.46% set==Fig6:False [28, 29, 30, 31, 32]
+  T=40  k=1     42=  0.00% 30= 0.28% set==Fig6:False [28, 29, 30, 31, 32]
+  T=40  k=5     42=  0.00% 30= 0.09% set==Fig6:False [28, 29, 30, 31, 32]
+
+F3  ec.(3) literal con cambio de unidad u (r/u): r/u<1 lineal, si no (r/u)^2
+  u=0.1   42=  0.00% set=[28, 29, 31, 32]
+  u=1     42=  0.00% set=[28, 29, 30, 31, 32]
+  u=5     42=  0.00% set=[28, 29, 30, 31, 32]
+  u=10    42=  0.00% set=[28, 29, 30, 31, 32]
+  u=20    42=  0.00% set=[28, 29, 30, 31, 32]
+  u=30    42=  0.00% set=[28, 29, 30, 31, 32]
+  u=50    42=  0.00% set=[28, 30, 31, 32]
+  u=100   42=  0.00% set=[28, 30, 31, 32]
+
+F4  g(r)=exp(r/tau)-1
+  tau=5    42=  0.00% 30= 0.00% set==Fig6:False [28, 29, 31]
+  tau=10   42=  0.00% 30= 0.01% set==Fig6:False [28, 29, 30, 31, 32]
+  tau=15   42=  0.00% 30= 0.02% set==Fig6:False [28, 29, 30, 31, 32]
+  tau=20   42=  0.00% 30= 0.05% set==Fig6:False [28, 29, 30, 31, 32]
+  tau=30   42=  0.00% 30= 0.12% set==Fig6:False [28, 29, 30, 31, 32]
+  tau=50   42=  0.00% 30= 0.22% set==Fig6:False [28, 29, 30, 31, 32]
+  tau=100  42=  0.00% 30= 0.35% set==Fig6:False [28, 30, 31, 32]
+
+Parametros F2 que reproducen EXACTAMENTE el conjunto de etiquetas de la Fig. 6:
+  T=5, k=1: 28:18.46 29:23.96 30:0.00 31:51.57 32:5.99 42:0.02
+  T=10, k=1: 28:20.94 29:35.14 30:0.00 31:38.95 32:3.27 42:1.70
+  T=15, k=1: 28:29.36 29:42.52 30:0.01 31:24.27 32:2.73 42:1.12
+  T=20, k=1: 28:51.22 29:32.33 30:0.01 31:13.68 32:2.30 42:0.45
+  T=25, k=1: 28:82.01 29:1.58 30:0.02 31:14.67 32:1.67 42:0.04
+  T=25, k=5: 28:94.37 29:0.55 30:0.00 31:3.51 32:0.74 42:0.82
+  T=28, k=5: 28:93.59 29:0.88 30:0.00 31:4.62 32:0.83 42:0.08
+
+p=3, w3=0: 42 vence a 28 si w1/w2>0.572; vence a 32 si w1/w2<1.370 -> intervalo w1 en (0.364, 0.578) (no vacio)
+===== 04 (renderiza paginas 5 y 6 del articulo)
+fig4 ejes px: {'x0': 65, 'y0': 462, 'ytop': 14, 'xright': 602}
+fig6 ejes px: {'x0': 53, 'y0': 479, 'ytop': 8, 'xright': 627}
+fig7 ejes px: {'x0': 75, 'y0': 483, 'ytop': 21, 'xright': 648}
+===== 05_superposicion_fig5_fig8
+===== 06_fig6_LP_regret_convexo
+Fig6 muestras por region: {28: 671, 29: 373, 30: 223, 31: 1660, 32: 355, 42: 33}
+  Fig6 todas las regiones   convexa=True : status=0 eps_max=-0.02209
+  Fig6 todas las regiones   convexa=False: status=0 eps_max=0.00166
+  Fig6 sin la region 30     convexa=True : status=0 eps_max=-0.02209
+  Fig6 sin la region 30     convexa=False: status=0 eps_max=0.00216
+  Ajuste blando (g convexa): exactitud 81.0% de las muestras
+    region 28: clasificada como {28: 479, 29: 175, 31: 17}
+    region 29: clasificada como {29: 266, 31: 107}
+    region 30: clasificada como {31: 223}
+    region 31: clasificada como {31: 1660}
+    region 32: clasificada como {28: 77, 29: 6, 32: 272}
+    region 42: clasificada como {28: 22, 32: 3, 42: 8}
+  g ajustada (r: g): {0.0: -0.0, 0.2: 0.0002, 0.4: 0.0003, 2.4: 0.0019, 4.1: 0.0032, 5.2: 0.004, 7.2: 0.0056, 11.3: 0.0088, 12.8: 0.0099, 13.5: 0.0105, 13.6: 0.0106, 17.7: 0.0318, 18.8: 0.0401, 19.1: 0.0424, 21.1: 0.0574, 24.2: 0.0806, 25.4: 0.0959, 28.3: 0.1327, 29.1: 0.1428, 29.8: 0.1517, 32.4: 0.1848, 34.5: 0.2114, 34.9: 0.2165, 35.7: 0.2267, 39.1: 0.2698, 39.9: 0.28, 41.5: 0.3003, 41.7: 0.3028, 42.2: 0.3092, 58.2: 0.5124, 65.1: 0.6, 66.1: 0.6127, 79.6: 0.7841, 85.9: 0.8641, 96.3: 0.9962, 96.6: 1.0, 97.8: 1.0152}
+
+Control Fig4 muestras: {28: 371, 30: 319, 31: 2526, 32: 470}
+  Fig4 g convexa: status=0 eps_max=-0.00086
+  Fig4 con g lineal (PC puro): exactitud 97.40% de las muestras
+===== 07_fig6_LP_robustez
+erosion  6px (~1.1% del lado): Fig6 convexa eps=-0.0221 | Fig6 monotona eps=+0.0022 | control Fig4 convexa eps=+0.0049 | n42=33
+erosion 10px (~1.8% del lado): Fig6 convexa eps=-0.0142 | Fig6 monotona eps=+0.0036 | control Fig4 convexa eps=+0.0068 | n42=10
+erosion 14px (~2.5% del lado): Fig6 convexa eps=-0.0074 | Fig6 monotona eps=+0.0088 | control Fig4 convexa eps=+0.0078 | n42=0
+erosion 18px (~3.2% del lado): Fig6 convexa eps=-0.0002 | Fig6 monotona eps=+0.0200 | control Fig4 convexa eps=+0.0087 | n42=0
+===== 08_robustez_ruido_costos
+delta=+-0.05: PC set==Fig4 en 100% | RA set==Fig7 en 100% | RA area 42: mediana 15.2% [p5 15.2, p95 15.3] | RA area 33 mediana 0.022%
+     % de corridas en que aparece cada sol. -> PC {28: 100, 30: 100, 31: 100, 32: 100}  RA {28: 100, 29: 100, 30: 100, 31: 100, 32: 100, 33: 100, 42: 100}
+delta=+-0.25: PC set==Fig4 en 76% | RA set==Fig7 en 62% | RA area 42: mediana 15.2% [p5 5.7, p95 15.5] | RA area 33 mediana 0.017%
+     % de corridas en que aparece cada sol. -> PC {28: 100, 30: 82, 31: 100, 32: 100, 33: 22}  RA {28: 100, 29: 100, 30: 88, 31: 100, 32: 100, 33: 69, 42: 100}
+delta=+-0.5: PC set==Fig4 en 54% | RA set==Fig7 en 41% | RA area 42: mediana 15.1% [p5 5.5, p95 15.6] | RA area 33 mediana 0.015%
+     % de corridas en que aparece cada sol. -> PC {28: 100, 30: 61, 31: 100, 32: 100, 33: 37}  RA {28: 100, 29: 100, 30: 71, 31: 100, 32: 100, 33: 58, 34: 2, 42: 100}
+delta=+-1.0: PC set==Fig4 en 39% | RA set==Fig7 en 25% | RA area 42: mediana 9.8% [p5 0.0, p95 15.8] | RA area 33 mediana 0.016%
+     % de corridas en que aparece cada sol. -> PC {28: 100, 30: 47, 31: 100, 32: 100, 33: 36, 34: 6}  RA {28: 100, 29: 100, 30: 57, 31: 100, 32: 100, 33: 55, 34: 27, 41: 6, 42: 92}
+===== 09_progresion_Lp_compromiso
+p=1     n=4 28:15.5% 30:0.5% 31:67.4% 32:16.6%
+p=1.5   n=5 28:19.7% 29:2.2% 30:0.2% 31:59.9% 32:18.0%
+p=2     n=5 28:22.7% 29:6.8% 30:0.1% 31:51.8% 32:18.5%
+p=3     n=6 28:27.0% 29:10.2% 30:0.1% 31:43.5% 32:17.7% 42:1.5%
+p=5     n=7 28:31.8% 29:10.4% 30:0.1% 31:37.9% 32:11.8% 33:0.0% 42:8.0%
+p=10    n=7 28:36.4% 29:8.5% 30:0.0% 31:35.0% 32:7.1% 33:0.0% 42:13.0%
+p=20    n=7 28:38.8% 29:6.7% 30:0.0% 31:34.3% 32:5.6% 33:0.0% 42:14.5%
+p=inf   n=7 28:40.4% 29:5.2% 30:0.0% 31:34.2% 32:4.9% 33:0.0% 42:15.2%
